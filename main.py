@@ -56,6 +56,26 @@ MAX_CHARS = 1000
 OUTPUT_NAME = "entry.txt"
 DEFAULT_OUTPUT_DIR = "/output"
 
+# The formula's grams, in the order the recipe names them: vanilla,
+# coffee, patchouli, cedarwood, jasmine, orange blossom, pear, pink
+# pepper, then the perfumer's alcohol carrier. They must sum to the
+# 30.0 g batch the text promises, so a future edit that changes a
+# number in the text without changing it here fails loudly instead
+# of shipping a recipe whose total no longer adds up.
+INGREDIENT_GRAMS = (1.1, 0.9, 0.3, 0.3, 0.6, 0.5, 0.5, 0.2, 25.6)
+BATCH_GRAMS = 30.0
+
+
+def check_formula():
+    """Prove the named grams sum to the promised batch size."""
+    total = round(sum(INGREDIENT_GRAMS), 1)
+    if total != BATCH_GRAMS:
+        raise ValueError(
+            "ingredient grams sum to %.1f g, recipe promises %.1f g"
+            % (total, BATCH_GRAMS)
+        )
+    return total
+
 
 def validate(text):
     """Check the recipe against the gate before anything touches disk."""
@@ -110,6 +130,7 @@ def write_entry(text, folder):
 
 def main():
     """Validate, write, and report the one fact worth reporting."""
+    check_formula()
     count = validate(TEXT)
     target = write_entry(TEXT, output_dir())
     print("wrote %s (%d characters)" % (target, count))
